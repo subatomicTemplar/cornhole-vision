@@ -83,7 +83,7 @@ python scripts/calibrate_then_run.py \
 - `data/test_footage/processed/backyard_20260120.events.jsonl`
 
 ### `scripts/run_only.py`
-Processes a video using existing calibration from your config file.
+Processes a video using existing calibration. Automatically uses `data/calibration/{stem}_calibration.json` if it exists, otherwise falls back to the calibration file specified in your config.
 
 **Basic usage:**
 ```bash

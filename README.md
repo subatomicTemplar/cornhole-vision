@@ -105,6 +105,10 @@ python scripts/calibrate_then_run.py --video data/test_footage/raw/clip.mp4 --de
 ### `scripts/run_only.py`
 **Purpose:** Run the pipeline on a video using existing calibration (no interactive calibration step).
 
+**Calibration file selection:**
+- Automatically uses `data/calibration/{stem}_calibration.json` if it exists (matches the video filename)
+- Otherwise falls back to the calibration file specified in your config
+
 **Required arguments:**
 - `--video`: Input video path
 

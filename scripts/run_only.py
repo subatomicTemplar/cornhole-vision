@@ -79,6 +79,13 @@ def main() -> int:
     # Build a temp config so we can apply toggles without touching your real config
     cfg = yaml.safe_load(base_config.read_text(encoding="utf-8"))
 
+    # If a calibration file matching the video stem exists, use it
+    video_specific_cal = Path("data/calibration") / f"{stem}_calibration.json"
+    if video_specific_cal.exists():
+        cfg.setdefault("calibration", {})
+        cfg["calibration"]["calibration_file"] = str(video_specific_cal)
+        print(f"Using video-specific calibration: {video_specific_cal}")
+
     if args.detector is not None:
         cfg.setdefault("detection", {})
         cfg["detection"]["backend"] = args.detector
