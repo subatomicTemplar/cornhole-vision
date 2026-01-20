@@ -21,14 +21,11 @@ This repository is intentionally **phased** so you can ship a reliable scoring M
 - A finished “pro-grade” analytics system out of the box. You will iterate on models, lighting, camera placement,
   and heuristics with your own footage.
 
-## Quickstart
-
-### 1) Setup (recommended: uv)
+## Installation
 
 **Requirements:** Python 3.10, 3.11, or 3.12
 
-Install uv (https://github.com/astral-sh/uv) or use any modern Python environment manager.
-
+**Quick start (core + dev tools):**
 ```bash
 python -m venv .venv
 source .venv/bin/activate  # Windows: .venv\Scripts\activate
@@ -36,19 +33,23 @@ pip install -U pip setuptools wheel
 pip install -e ".[dev]"
 ```
 
-### 2) Run on a video file (best first step)
+**For detailed installation options** (YOLO backend, training, export, visualization, etc.), see **[INSTALL.md](INSTALL.md)**.
+
+## Quickstart
+
+### 1) Run on a video file (best first step)
 
 ```bash
 cornhole run --source data/raw/example.mp4 --config configs/default.yaml --overlay out/overlay.mp4
 ```
 
-### 3) Run live from a webcam
+### 2) Run live from a webcam
 
 ```bash
 cornhole run --source 0 --config configs/default.yaml
 ```
 
-### 4) Calibrate the board (manual corners)
+### 3) Calibrate the board (manual corners)
 
 ```bash
 cornhole calibrate --source 0 --out data/calibration/board_calibration.json
