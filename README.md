@@ -25,12 +25,14 @@ This repository is intentionally **phased** so you can ship a reliable scoring M
 
 ### 1) Setup (recommended: uv)
 
+**Requirements:** Python 3.10, 3.11, or 3.12
+
 Install uv (https://github.com/astral-sh/uv) or use any modern Python environment manager.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate  # Windows: .venv\Scripts\activate
-pip install -U pip
+pip install -U pip setuptools wheel
 pip install -e ".[dev]"
 ```
 

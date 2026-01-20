@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.24.0"]
 build-backend = "hatchling.build"
 
 [project]
@@ -7,7 +7,7 @@ name = "cornhole-vision"
 version = "0.1.0"
 description = "Cornhole CV pipeline: detection, tracking, calibration, scoring, and stats."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.10,<3.13"
 license = { file = "LICENSE" }
 authors = [{ name = "Your Name" }]
 
@@ -68,3 +68,7 @@ check_untyped_defs = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+
+# Hatchling build configuration for src layout
+[tool.hatch.build.targets.wheel]
+packages = ["src/cornhole_cv"]

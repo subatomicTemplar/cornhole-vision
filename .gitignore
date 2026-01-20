@@ -28,6 +28,13 @@ runs/
 *.mp4
 *.avi
 
+# Test footage (local clips only)
+data/test_footage/raw/**
+data/test_footage/processed/**
+data/test_footage/calibration_samples/**
+# But keep .gitkeep files to track empty directories
+!**/.gitkeep
+
 # Calibration / secrets
 data/calibration/*.json
 .env

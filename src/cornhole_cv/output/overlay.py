@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Dict, Optional
 
 import cv2
 import numpy as np
 
 from cornhole_cv.calibration.types import BoardCalibration
+from cornhole_cv.events.models import BagEvent
 from cornhole_cv.geometry.board_model import BoardModel
 from cornhole_cv.scoring.models import ScoreState
 from cornhole_cv.tracking.types import Track
@@ -18,6 +19,8 @@ class OverlayWriter:
         self.out_path = out_path
         self.fps = fps
         self._writer: Optional[cv2.VideoWriter] = None
+        # Track terminal events for debug display
+        self._terminal_events: Dict[int, BagEvent] = {}
 
     def _ensure(self, frame: np.ndarray) -> None:
         if self._writer is not None:
@@ -34,8 +37,15 @@ class OverlayWriter:
         tracks: list[Track],
         score: ScoreState,
         cfg: dict[str, Any],
+        events: Optional[list[BagEvent]] = None,
     ) -> None:
         o = cfg["output"]["overlay"]
+
+        # Update terminal events cache
+        if events:
+            for ev in events:
+                self._terminal_events[ev.track_id] = ev
+
         if o.get("draw_board", True):
             pts = np.array(calibration.board_polygon_px, dtype=np.int32).reshape((-1, 1, 2))
             cv2.polylines(frame, [pts], isClosed=True, color=(255, 0, 0), thickness=2)
@@ -52,6 +62,8 @@ class OverlayWriter:
             for t in tracks:
                 x1, y1, x2, y2 = [int(v) for v in t.xyxy]
                 cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 255, 0), 2)
+
+                # Basic track ID
                 cv2.putText(
                     frame,
                     f"ID {t.track_id}",
@@ -61,6 +73,38 @@ class OverlayWriter:
                     (0, 255, 0),
                     2,
                 )
+
+                # Debug text: show terminal state and evidence
+                if o.get("show_debug_text", False) and t.track_id in self._terminal_events:
+                    ev = self._terminal_events[t.track_id]
+                    debug_lines = [
+                        f"State: {ev.state.value}",
+                        f"Conf: {ev.confidence:.2f}",
+                    ]
+
+                    # Add 1-2 key evidence values
+                    if "velocity_in_s" in ev.evidence:
+                        debug_lines.append(f"Vel: {ev.evidence['velocity_in_s']:.1f} in/s")
+                    if "rest_frames" in ev.evidence:
+                        debug_lines.append(f"Rest: {ev.evidence['rest_frames']}f")
+                    if "gap_frames" in ev.evidence:
+                        debug_lines.append(f"Gap: {ev.evidence['gap_frames']}f")
+                    if "hole_observations" in ev.evidence:
+                        debug_lines.append(f"Hole: {ev.evidence['hole_observations']}obs")
+
+                    # Draw debug text below bbox
+                    y_offset = y2 + 20
+                    for line in debug_lines[:3]:  # Limit to 3 lines
+                        cv2.putText(
+                            frame,
+                            line,
+                            (x1, y_offset),
+                            cv2.FONT_HERSHEY_SIMPLEX,
+                            0.4,
+                            (255, 255, 0),
+                            1,
+                        )
+                        y_offset += 15
 
         cv2.putText(
             frame,

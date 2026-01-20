@@ -22,12 +22,13 @@ def run(
         [Path("configs/default.yaml")], "--config", "-c", exists=True, help="Config YAML(s)"
     ),
     overlay: Optional[Path] = typer.Option(None, help="Optional output overlay video path (mp4)"),
+    events: Optional[Path] = typer.Option(None, help="Optional output events JSONL path (overrides config)"),
     log_level: str = typer.Option("INFO", help="Logging level"),
 ) -> None:
     """Run the pipeline on a live camera or a video file."""
     configure_logging(log_level)
     cfg = load_config(config)
-    run_pipeline(source=source, cfg=cfg, overlay_out=overlay)
+    run_pipeline(source=source, cfg=cfg, overlay_out=overlay, events_out=events)
 
 
 @app.command()

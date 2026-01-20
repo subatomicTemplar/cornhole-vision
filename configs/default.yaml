@@ -27,11 +27,19 @@ board:
 
 detection:
   backend: "baseline"  # "baseline" | "ultralytics"
+
+  # Post-detection filtering to reduce false positives
+  filter_outside_board: true  # Filter detections outside calibrated board ROI
+  max_detections_per_frame: 25  # Cap total detections (0 = unlimited)
+
   baseline:
-    # VERY simple baseline detector for quick pipeline testing.
+    # Phase 1 hardened baseline detector with shape filters.
     # Replace with YOLO as soon as you have labels.
-    min_area_px: 400
+    min_area_px: 800
+    max_area_px: 200000
     blur_ksize: 5
+    aspect_ratio_range: [0.3, 3.0]  # Bags should be roughly square
+    min_solidity: 0.4  # Ratio of contour area to bounding box area
 
   ultralytics:
     model_path: "data/models/yolo/bag-detector.pt"
@@ -48,12 +56,26 @@ tracking:
     min_iou: 0.3
 
 events:
-  # A bag is considered at-rest if its speed stays below this (inches/sec) for N frames.
+  # FPS for velocity computation (should match video source; defaults to video.fps_assumption)
+  fps: 30.0
+
+  # Per-track position history length (frames)
+  history_frames: 30
+
+  # Rest detection: A bag is at rest if velocity < rest_speed_in_s for rest_frames consecutive frames
   rest_speed_in_s: 6.0
   rest_frames: 15
 
-  # A bag is considered "in-hole" if its centroid is within hole radius and then disappears.
+  # Hole detection: bag enters hole region then disappears for this many frames
   hole_disappear_frames: 8
+  # Minimum observations in hole region before considering HOLED terminal state
+  min_hole_observations: 3
+  # Maximum total gap frames before treating as detection loss (not actual hole)
+  # Must be >= hole_disappear_frames. Gap between min and max allows genuine holes while rejecting long detection losses.
+  max_gap_frames: 15
+
+  # Off-board detection: bag centroid outside board polygon for this many frames
+  off_board_frames: 10
 
 scoring:
   ruleset: "cancellation"  # "cancellation" or "raw"
@@ -66,5 +88,6 @@ output:
     draw_tracks: true
     draw_board: true
     draw_hole: true
+    show_debug_text: true  # Show terminal state, reason, and evidence per track
 
   events_jsonl: "out/events.jsonl"
