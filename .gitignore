@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+
+# Virtualenv
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data / outputs
+data/raw/
+data/interim/
+data/processed/
+out/
+runs/
+*.mp4
+*.avi
+
+# Calibration / secrets
+data/calibration/*.json
+.env

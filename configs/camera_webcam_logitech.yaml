@@ -1,0 +1,11 @@
+# Example overrides for a typical Logitech webcam.
+# Use with: cornhole run --config configs/default.yaml --config configs/camera_webcam_logitech.yaml
+
+video:
+  fps_assumption: 30
+
+detection:
+  ultralytics:
+    imgsz: 640
+    conf: 0.30
+    device: "cpu"

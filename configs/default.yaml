@@ -1,0 +1,70 @@
+# Default configuration for Phase 1 (single camera, single board).
+# Copy and adjust per venue/camera.
+
+video:
+  # ROI cropping can improve speed and reduce false detections.
+  # If null, use full frame.
+  roi: null  # [x, y, w, h]
+  fps_assumption: 30
+
+calibration:
+  method: "manual"  # "manual" | "aruco"
+  # Manual calibration file created by `cornhole calibrate ...`
+  calibration_file: "data/calibration/board_calibration.json"
+
+  aruco:
+    dictionary: "DICT_4X4_50"
+    # If using 4 markers placed at the board corners, specify their IDs here.
+    # Order: top-left, top-right, bottom-right, bottom-left (board coordinate frame)
+    corner_ids: [0, 1, 2, 3]
+
+board:
+  # Board physical dimensions (inches). Standard boards are 48x24 with 6-inch hole.
+  length_in: 48.0
+  width_in: 24.0
+  hole_diameter_in: 6.0
+  hole_center_from_top_in: 9.0  # center is 9 inches from the top edge
+
+detection:
+  backend: "baseline"  # "baseline" | "ultralytics"
+  baseline:
+    # VERY simple baseline detector for quick pipeline testing.
+    # Replace with YOLO as soon as you have labels.
+    min_area_px: 400
+    blur_ksize: 5
+
+  ultralytics:
+    model_path: "data/models/yolo/bag-detector.pt"
+    conf: 0.25
+    iou: 0.5
+    imgsz: 640
+    device: "cpu"  # "cpu" or "0" for GPU
+    classes: ["bag"]
+
+tracking:
+  backend: "simple_iou"  # "simple_iou" | "bytetrack"
+  simple_iou:
+    max_age: 30
+    min_iou: 0.3
+
+events:
+  # A bag is considered at-rest if its speed stays below this (inches/sec) for N frames.
+  rest_speed_in_s: 6.0
+  rest_frames: 15
+
+  # A bag is considered "in-hole" if its centroid is within hole radius and then disappears.
+  hole_disappear_frames: 8
+
+scoring:
+  ruleset: "cancellation"  # "cancellation" or "raw"
+  # Optional: tune how strict "woody" classification is at the edge of the board.
+  woody_margin_in: 0.0
+
+output:
+  overlay:
+    enabled: true
+    draw_tracks: true
+    draw_board: true
+    draw_hole: true
+
+  events_jsonl: "out/events.jsonl"
