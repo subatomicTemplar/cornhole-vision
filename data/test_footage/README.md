@@ -57,6 +57,53 @@ cornhole run \
 - Watch: `data/test_footage/processed/clip_overlay.mp4`
 - Debug: `data/test_footage/processed/clip.events.jsonl`
 
+## Scripts / Automation
+
+For convenience, the repository includes two automation scripts that handle the full workflow with automatic output naming:
+
+### `scripts/calibrate_then_run.py`
+Runs interactive calibration, then processes the video with the new calibration.
+
+**Basic usage:**
+```bash
+python scripts/calibrate_then_run.py --video data/test_footage/raw/clip.mp4
+```
+
+**With topdown panel and debug text:**
+```bash
+python scripts/calibrate_then_run.py \
+  --video data/test_footage/raw/backyard_20260120.mp4 \
+  --topdown \
+  --debug-text
+```
+
+**Outputs:**
+- `data/calibration/backyard_20260120_calibration.json`
+- `data/test_footage/processed/backyard_20260120_topdown_overlay.mp4`
+- `data/test_footage/processed/backyard_20260120.events.jsonl`
+
+### `scripts/run_only.py`
+Processes a video using existing calibration from your config file.
+
+**Basic usage:**
+```bash
+python scripts/run_only.py --video data/test_footage/raw/clip.mp4
+```
+
+**With ultralytics detector (requires `pip install -e ".[yolo-ultralytics]"` and PyTorch):**
+```bash
+python scripts/run_only.py \
+  --video data/test_footage/raw/garage_20260121.mp4 \
+  --detector ultralytics \
+  --topdown
+```
+
+**Outputs:**
+- `data/test_footage/processed/garage_20260121_topdown_overlay.mp4`
+- `data/test_footage/processed/garage_20260121.events.jsonl`
+
+Both scripts derive output filenames from the input video stem automatically and write a temporary config file (`.tmp_calibrated_config.yaml` or `.tmp_run_only_config.yaml`) that merges your base config with CLI flag overrides. Your original config files remain unchanged.
+
 ## Phase 1 Validation Checklist
 
 For each test clip, verify:

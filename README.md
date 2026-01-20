@@ -57,6 +57,89 @@ cornhole calibrate --source 0 --out data/calibration/board_calibration.json
 
 If you use ArUco markers at the board corners, see `docs/HARDWARE.md`.
 
+## Scripts
+
+The repository includes two convenience scripts for running the pipeline without manually specifying all CLI arguments:
+
+### `scripts/calibrate_then_run.py`
+**Purpose:** Interactive calibration followed by pipeline run on the same video.
+
+**Required arguments:**
+- `--video`: Input video path
+
+**Common flags:**
+- `--debug-text`: Enable detailed debug text overlay (per-track state, evidence)
+- `--topdown`: Enable side-by-side topdown wireframe panel
+- `--detector baseline|ultralytics`: Override detector backend (requires YOLO extras installed for ultralytics)
+- `--log-level DEBUG|INFO|WARNING|ERROR|CRITICAL`: Set CLI log level
+
+**Output naming convention:**
+Filenames are derived from the input video stem (e.g., `clip.mp4` → `clip_overlay.mp4`, `clip.events.jsonl`):
+- Calibration: `data/calibration/{stem}_calibration.json`
+- Overlay video: `data/test_footage/processed/{stem}_overlay.mp4` (or `{stem}_topdown_overlay.mp4` if `--topdown` is used)
+- Events: `data/test_footage/processed/{stem}.events.jsonl`
+- Temp config: `.tmp_calibrated_config.yaml` (safe to delete after run)
+
+**Examples:**
+
+Baseline run:
+```bash
+python scripts/calibrate_then_run.py --video data/test_footage/raw/clip.mp4
+```
+
+With debug text:
+```bash
+python scripts/calibrate_then_run.py --video data/test_footage/raw/clip.mp4 --debug-text
+```
+
+With topdown panel:
+```bash
+python scripts/calibrate_then_run.py --video data/test_footage/raw/clip.mp4 --topdown
+```
+
+Using ultralytics backend (requires `pip install -e ".[yolo-ultralytics]"` and PyTorch):
+```bash
+python scripts/calibrate_then_run.py --video data/test_footage/raw/clip.mp4 --detector ultralytics
+```
+
+### `scripts/run_only.py`
+**Purpose:** Run the pipeline on a video using existing calibration (no interactive calibration step).
+
+**Required arguments:**
+- `--video`: Input video path
+
+**Common flags:**
+- `--config`: Base YAML config to use (default: `configs/default.yaml`)
+- `--debug-text`: Enable detailed debug text overlay
+- `--topdown`: Enable side-by-side topdown wireframe panel
+- `--detector baseline|ultralytics`: Override detector backend
+- `--log-level DEBUG|INFO|WARNING|ERROR|CRITICAL`: Set CLI log level
+
+**Output naming convention:**
+Filenames are derived from the input video stem:
+- Overlay video: `data/test_footage/processed/{stem}_overlay.mp4` (or `{stem}_topdown_overlay.mp4` if `--topdown` is used)
+- Events: `data/test_footage/processed/{stem}.events.jsonl`
+- Temp config: `.tmp_run_only_config.yaml` (safe to delete after run)
+
+**Examples:**
+
+Baseline run (using calibration from `configs/default.yaml`):
+```bash
+python scripts/run_only.py --video data/test_footage/raw/clip.mp4
+```
+
+With debug text and topdown panel:
+```bash
+python scripts/run_only.py --video data/test_footage/raw/clip.mp4 --debug-text --topdown
+```
+
+Using ultralytics backend:
+```bash
+python scripts/run_only.py --video data/test_footage/raw/clip.mp4 --detector ultralytics
+```
+
+**Note:** Both scripts write a temporary config file that merges your base config with CLI flag overrides. Your original config files remain unchanged.
+
 ## Project layout
 
 ```text
@@ -74,6 +157,7 @@ If you use ArUco markers at the board corners, see `docs/HARDWARE.md`.
 │   └── cli.py                      # CLI entry point
 ├── configs/                        # YAML configs
 ├── docs/                           # Roadmap + how-tos
+├── scripts/                        # Automation scripts (calibrate+run, run-only)
 ├── tests/                          # Unit tests
 ├── tools/                          # Dataset + labeling helpers
 └── .github/workflows/ci.yml        # CI

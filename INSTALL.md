@@ -89,6 +89,9 @@ For other configurations, see: https://pytorch.org/get-started/locally/
 **License Note:**
 Ultralytics is licensed under **AGPL-3.0**. Consider implications for commercial/hosted services.
 
+**Using with scripts:**
+The automation scripts (`scripts/calibrate_then_run.py` and `scripts/run_only.py`) support the `--detector ultralytics` flag to use the YOLO backend. Make sure you've installed the `yolo-ultralytics` extra and PyTorch before using this flag.
+
 ---
 
 ## 4. Stage-Based Installations

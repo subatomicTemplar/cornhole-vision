@@ -35,8 +35,8 @@ detection:
   baseline:
     # Phase 1 hardened baseline detector with shape filters.
     # Replace with YOLO as soon as you have labels.
-    min_area_px: 50
-    max_area_px: 200000
+    min_area_px: 900
+    max_area_px: 10000
     blur_ksize: 3
     aspect_ratio_range: [0.2, 4]  # Bags should be roughly square
     min_solidity: 0.4  # Ratio of contour area to bounding box area
