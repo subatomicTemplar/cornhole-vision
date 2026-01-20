@@ -90,4 +90,15 @@ output:
     draw_hole: true
     show_debug_text: true  # Show terminal state, reason, and evidence per track
 
+    # Top-down wireframe panel (side-by-side with main overlay)
+    topdown:
+      enabled: false  # Set to true to add right panel
+      width_px: 0  # 0 = auto (computed from board aspect ratio and left frame height)
+      pad_px: 10  # Padding around board in the topdown panel
+      draw_debug_text: null  # null = follow overlay.show_debug_text
+      board_color_bgr: [0, 255, 0]  # Green wireframe for board/hole
+      det_color_bgr: [0, 0, 255]  # Red wireframe for detections
+      line_thickness: 2
+      font_scale: 0.5
+
   events_jsonl: "out/events.jsonl"

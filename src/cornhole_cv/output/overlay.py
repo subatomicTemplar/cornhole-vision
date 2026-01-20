@@ -10,6 +10,7 @@ import numpy as np
 from cornhole_cv.calibration.types import BoardCalibration
 from cornhole_cv.events.models import BagEvent
 from cornhole_cv.geometry.board_model import BoardModel
+from cornhole_cv.output.topdown import render_topdown_panel
 from cornhole_cv.scoring.models import ScoreState
 from cornhole_cv.tracking.types import Track
 
@@ -21,13 +22,17 @@ class OverlayWriter:
         self._writer: Optional[cv2.VideoWriter] = None
         # Track terminal events for debug display
         self._terminal_events: Dict[int, BagEvent] = {}
+        # Store the frame to be written (for potential stitching with topdown panel)
+        self._current_frame: Optional[np.ndarray] = None
 
-    def _ensure(self, frame: np.ndarray) -> None:
+    def _ensure(self, frame: np.ndarray, topdown_width: int = 0) -> None:
         if self._writer is not None:
             return
         h, w = frame.shape[:2]
+        # If topdown is enabled, account for combined width
+        total_width = w + topdown_width
         fourcc = cv2.VideoWriter_fourcc(*"mp4v")
-        self._writer = cv2.VideoWriter(str(self.out_path), fourcc, self.fps, (w, h))
+        self._writer = cv2.VideoWriter(str(self.out_path), fourcc, self.fps, (total_width, h))
 
     def draw(
         self,
@@ -116,10 +121,58 @@ class OverlayWriter:
             2,
         )
 
+        # Handle topdown panel if enabled
+        topdown_cfg = o.get("topdown", {})
+        if topdown_cfg.get("enabled", False):
+            h, w = frame.shape[:2]
+
+            # Determine topdown panel width
+            topdown_width = topdown_cfg.get("width_px", 0)
+            if topdown_width == 0:
+                # Auto: compute from board aspect ratio
+                board_aspect = board.width_in / board.length_in
+                topdown_width = int(h * board_aspect)
+                # Enforce minimum width
+                topdown_width = max(240, topdown_width)
+
+            # Determine whether to show debug text in topdown panel
+            show_topdown_debug = topdown_cfg.get("draw_debug_text")
+            if show_topdown_debug is None:
+                show_topdown_debug = o.get("show_debug_text", False)
+
+            # Render topdown panel
+            topdown_panel = render_topdown_panel(
+                height_px=h,
+                width_px=topdown_width,
+                board=board,
+                calibration=calibration,
+                tracks=tracks,
+                events=events,
+                show_debug_text=show_topdown_debug,
+                cfg_topdown=topdown_cfg,
+            )
+
+            # Stitch left (main overlay) + right (topdown panel)
+            combined = np.hstack([frame, topdown_panel])
+            self._current_frame = combined
+
+            # Initialize writer with combined size
+            self._ensure(frame, topdown_width=topdown_width)
+        else:
+            # No topdown, just use the main overlay frame
+            self._current_frame = frame
+            self._ensure(frame)
+
     def write(self, frame: np.ndarray) -> None:
-        self._ensure(frame)
+        # Write the current frame (which may be combined with topdown panel)
+        # The frame parameter is ignored here because draw() already set _current_frame
+        if self._current_frame is None:
+            # Fallback: if draw() wasn't called, use the provided frame
+            self._ensure(frame)
+            self._current_frame = frame
+
         assert self._writer is not None
-        self._writer.write(frame)
+        self._writer.write(self._current_frame)
 
     def close(self) -> None:
         if self._writer is not None:
