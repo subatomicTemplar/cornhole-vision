@@ -44,5 +44,21 @@ def calibrate(
     print(f"[green]Saved calibration to[/green] {out}")
 
 
+@app.command("sim-rt")
+def sim_rt(
+    config: list[Path] = typer.Option(
+        [Path("configs/sim_rt_default.yaml")], "--config", "-c", exists=True, help="Config YAML(s)"
+    ),
+    record: Optional[Path] = typer.Option(None, "--record", help="Record to MP4"),
+    log_level: str = typer.Option("INFO", help="Logging level"),
+) -> None:
+    """Interactive real-time cornhole throw simulator."""
+    configure_logging(log_level)
+    cfg = load_config(config)
+    from cornhole_cv.sim_rt.interactive import run_interactive
+
+    run_interactive(cfg, record=record)
+
+
 if __name__ == "__main__":
     app()

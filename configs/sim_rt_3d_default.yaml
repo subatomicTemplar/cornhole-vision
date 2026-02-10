@@ -1,0 +1,88 @@
+board:
+  length_in: 48.0
+  width_in: 24.0
+  hole_diameter_in: 6.0
+  hole_center_from_top_in: 9.0
+  front_height_in: 3.5
+  back_height_in: 12.0
+
+room:
+  width_in: 120.0
+  depth_in: 360.0
+  ceiling_in: 96.0
+  board_center_x_in: 60.0
+  board_center_y_in: 48.0
+  board_yaw_deg: 0.0
+  board_thickness_in: 0.5
+
+cameras:
+  fov_deg: 60.0
+
+sim_rt:
+  dt: 0.001
+  fps: 60
+  substeps: 10
+  max_time: 5.0
+
+throw:
+  distance_in: 80
+  thrown_side: 2
+  release_x_in: 12.0
+  release_y_in: 80.0
+  release_z_in: 36.0
+  speed_in_s: 100.0
+  elevation_deg: 40.0
+  azimuth_deg: 0.0
+  roll_deg: 0.0
+  pitch_deg: 0.0
+  yaw_deg: 0.0
+  wx: 0.0
+  wy: 0.0
+  wz: 2.0
+
+bag:
+  dims_in:
+    length_in: 6.0
+    width_in: 6.0
+    thickness_in: 1.0
+    internal_volume_in3: 0
+  mesh:
+    side1_polys: 4
+    side2_polys: 4
+    other_polys: 2
+  fill:
+    particle_count: 80
+    total_mass_oz: 15.0
+    radius_in: 0.25
+    restitution: 0.1
+    damping: 5.0
+    seed: 123
+  friction:
+    side1_mu: 0.4
+    side2_mu: 0.5
+  restitution: 0.1
+  drag: 0.0
+
+board_physics:
+  friction: 0.3
+  restitution: 0.15
+  tilt_deg: 0.0
+
+render_3d:
+  grid_width: 1280
+  grid_height: 720
+  sidebar_width: 280
+  show_room: true
+  show_trajectory: true
+  debug_text: true
+  line_thickness: 1
+
+teams:
+  - name: A
+    color_bgr: [50, 50, 220]      # red (BGR)
+    spawn_x_in: -6.0
+    spawn_y_in: 80.0
+  - name: B
+    color_bgr: [220, 120, 50]     # blue-ish (BGR)
+    spawn_x_in: 30.0
+    spawn_y_in: 80.0

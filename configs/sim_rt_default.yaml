@@ -1,0 +1,46 @@
+board:
+  length_in: 48.0
+  width_in: 24.0
+  hole_diameter_in: 6.0
+  hole_center_from_top_in: 9.0
+
+sim_rt:
+  dt: 0.001
+  fps: 60
+  substeps: 10
+  max_time: 5.0
+  solver_iterations: 1
+
+throw:
+  release_x_in: 12.0
+  release_y_in: 80.0
+  release_z_in: 36.0
+  speed_in_s: 100.0
+  elevation_deg: 40.0
+  azimuth_deg: 0.0
+  roll_deg: 0.0
+  pitch_deg: 0.0
+  yaw_deg: 0.0
+  wx: 0.0
+  wy: 0.0
+  wz: 0.0
+
+bag:
+  width_in: 6.0
+  height_in: 6.0
+  thickness_in: 1.0
+  mass_oz: 16.0
+  restitution: 0.1
+  drag: 0.0
+  face_friction_top: 0.4
+  face_friction_bottom: 0.5
+
+board_physics:
+  friction: 0.3
+  restitution: 0.15
+  tilt_deg: 0.0
+
+render:
+  width: 1080
+  height: 600
+  debug_text: true

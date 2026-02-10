@@ -57,6 +57,48 @@ cornhole calibrate --source 0 --out data/calibration/board_calibration.json
 
 If you use ArUco markers at the board corners, see `docs/HARDWARE.md`.
 
+### 4) Interactive throw simulator
+
+Launch the 2D rigid-body throw simulator:
+
+```bash
+cornhole sim-rt --config configs/sim_rt_default.yaml
+```
+
+Launch the 3D soft-body simulator with two teams:
+
+```bash
+cornhole sim-rt --config configs/sim_rt_3d_default.yaml
+```
+
+Record to video:
+
+```bash
+cornhole sim-rt --config configs/sim_rt_default.yaml --record out/sim.mp4
+```
+
+**Keybindings:**
+
+| Key | Action |
+|-----|--------|
+| SPACE | Launch throw (persists WOODY bags, advances team) |
+| R | Reset (clears bags + params) |
+| C | Clear settled bags only |
+| N | Next team |
+| P | Pause / unpause |
+| S | Step one frame |
+| TAB | Cycle selected parameter |
+| +/- | Adjust selected parameter |
+| D | Toggle debug overlay |
+| W | Toggle room wireframe (3D) |
+| T | Toggle trajectory (3D) |
+| F | Toggle fill particles (3D soft-body) |
+| Q / ESC | Quit |
+
+**Teams:** Two teams (A and B) throw from opposite sides. Bags that land on the board (WOODY) persist until cleared. The HUD legend shows team colors and settled bag counts.
+
+**Regulation validation:** Board and bag dimensions are validated against official regulation specs. Out-of-spec values raise `ValueError` (no silent clamping).
+
 ## Project layout
 
 ```text
