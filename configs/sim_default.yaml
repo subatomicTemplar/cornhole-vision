@@ -27,5 +27,20 @@ sim3d:
     cam_pos_in: [12.0, 120.0, 80.0]
     look_at_in: [12.0, 24.0, 0.0]
     up_vec: [0.0, 0.0, 1.0]
+  # bag:                              # optional bag physical params
+  #   mass_oz: 16.0                   # regulation: 15.5-16.5 oz
+  #   width_in: 6.0
+  #   height_in: 6.0
+  #   thickness_in: 1.0
+  #   restitution: 0.0                # 0 = fully inelastic (current default)
+
+  # initial_state:                    # optional; overrides throw section when present
+  #   source: "inline"                # "file" or "inline"
+  #   # path: "data/estimated_state.json"   # when source=file
+  #   pos_in: [12.0, 100.0, 40.0]
+  #   vel_in_s: [-10.0, -200.0, 80.0]
+  #   spin_rate_rpm: 0.0
+  #   spin_axis: [0.0, 0.0, 1.0]
+
   render_fps: 60
   debug_text: true

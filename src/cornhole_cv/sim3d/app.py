@@ -11,7 +11,14 @@ from cornhole_cv.geometry.board_model import BoardModel
 from cornhole_cv.sim3d.camera import PinholeCamera
 from cornhole_cv.sim3d.physics import simulate_throw
 from cornhole_cv.sim3d.render import render_frame
-from cornhole_cv.sim3d.types import CameraParams, PhysicsParams, SimResult, ThrowParams
+from cornhole_cv.sim3d.io import load_initial_state
+from cornhole_cv.sim3d.types import (
+    BagParams,
+    CameraParams,
+    PhysicsParams,
+    SimResult,
+    ThrowParams,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -27,8 +34,27 @@ def run_sim_from_config(
     board = BoardModel.from_config(cfg["board"])
     sim_cfg = cfg["sim3d"]
 
-    throw = ThrowParams(**sim_cfg["throw"])
+    initial_state = sim_cfg.get("initial_state")
+    if initial_state is not None:
+        source = initial_state.get("source", "inline")
+        if source == "file":
+            throw = load_initial_state(Path(initial_state["path"]))
+        else:
+            throw = ThrowParams(
+                release_x_in=initial_state["pos_in"][0],
+                release_y_in=initial_state["pos_in"][1],
+                release_z_in=initial_state["pos_in"][2],
+                velocity_in_s=tuple(initial_state["vel_in_s"]),
+                spin_axis=tuple(initial_state.get("spin_axis", (0, 0, 0))),
+                spin_rate_rpm=initial_state.get("spin_rate_rpm", 0.0),
+            )
+    else:
+        throw = ThrowParams(**sim_cfg["throw"])
+
     phys = PhysicsParams(**sim_cfg["physics"])
+
+    bag_cfg = sim_cfg.get("bag")
+    bag = BagParams(**bag_cfg) if bag_cfg is not None else None
 
     cam_cfg = sim_cfg["camera"]
     cam_params = CameraParams(
@@ -44,7 +70,7 @@ def run_sim_from_config(
     debug_text = bool(sim_cfg.get("debug_text", True))
 
     logger.info("Running simulation...")
-    result = simulate_throw(board, throw, phys)
+    result = simulate_throw(board, throw, phys, bag=bag)
     logger.info(
         "Simulation complete: terminal_state=%s, steps=%d",
         result.terminal_state,

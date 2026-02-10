@@ -6,15 +6,21 @@ import numpy as np
 from numpy.typing import NDArray
 
 from cornhole_cv.geometry.board_model import BoardModel
-from cornhole_cv.sim3d.types import PhysicsParams, SimResult, ThrowParams
+from cornhole_cv.sim3d.types import BagParams, PhysicsParams, SimResult, ThrowParams
 
 
 def compute_initial_velocity_in_s(throw: ThrowParams) -> NDArray[np.float64]:
     """Convert speed + angles to 3D velocity vector (inches/sec).
 
+    If ``throw.velocity_in_s`` is set, it is returned directly, bypassing
+    the speed + elevation + azimuth decomposition.
+
     Azimuth 0 = straight ahead (-y direction).
     Positive azimuth rotates the throw to the +x side.
     """
+    if throw.velocity_in_s is not None:
+        return np.array(throw.velocity_in_s, dtype=np.float64)
+
     elev = math.radians(throw.elevation_deg)
     azim = math.radians(throw.azimuth_deg)
     speed = throw.speed_in_s
@@ -39,6 +45,7 @@ def simulate_throw(
     board: BoardModel,
     throw: ThrowParams,
     phys: PhysicsParams,
+    bag: BagParams | None = None,
 ) -> SimResult:
     """Run a full throw simulation: flight → impact → slide/terminal."""
     dt = phys.dt_s
@@ -125,7 +132,8 @@ def simulate_throw(
         )
 
     # ---- Phase 2: Slide ----
-    vel[2] = 0.0  # Zero out vertical velocity
+    restitution = bag.restitution if bag is not None else 0.0
+    vel[2] = -restitution * vel[2]  # Bounce: invert and scale vz
     pos[2] = phys.board_z_in
     friction_decel = phys.slide_mu * g
 

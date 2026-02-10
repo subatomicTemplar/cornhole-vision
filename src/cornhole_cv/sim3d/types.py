@@ -8,6 +8,17 @@ from numpy.typing import NDArray
 
 
 @dataclass(frozen=True)
+class BagParams:
+    """Physical parameters for a cornhole bag."""
+
+    mass_oz: float = 16.0
+    width_in: float = 6.0
+    height_in: float = 6.0
+    thickness_in: float = 1.0
+    restitution: float = 0.0
+
+
+@dataclass(frozen=True)
 class ThrowParams:
     """Release conditions for a single throw."""
 
@@ -17,6 +28,13 @@ class ThrowParams:
     speed_in_s: float = 180.0
     elevation_deg: float = 25.0
     azimuth_deg: float = 0.0
+
+    # Direct velocity override — when set, speed/elevation/azimuth are ignored.
+    velocity_in_s: Tuple[float, float, float] | None = None
+
+    # Spin parameters (no-op until rotational dynamics are implemented).
+    spin_axis: Tuple[float, float, float] = (0.0, 0.0, 0.0)
+    spin_rate_rpm: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -53,3 +71,7 @@ class SimResult:
     phase: list[str] = field(default_factory=list)
     terminal_state: str = "UNKNOWN"
     terminal_pos_in: Tuple[float, float, float] = (0.0, 0.0, 0.0)
+    # Orientation time series (Nx4 quaternion); empty when spin is inactive.
+    orientations: NDArray[np.float64] = field(
+        default_factory=lambda: np.empty((0, 4))
+    )
