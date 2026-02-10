@@ -57,6 +57,14 @@ cornhole calibrate --source 0 --out data/calibration/board_calibration.json
 
 If you use ArUco markers at the board corners, see `docs/HARDWARE.md`.
 
+### 4) Run the 3D throw simulator
+
+```bash
+cornhole sim --config configs/sim_default.yaml --out out/sim3d.mp4
+```
+
+Generates a wireframe MP4 of a simulated cornhole throw with physics (flight, impact, slide, hole detection). See `docs/SIMULATOR.md` for details.
+
 ## Project layout
 
 ```text

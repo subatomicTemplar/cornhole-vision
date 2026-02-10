@@ -1,0 +1,31 @@
+board:
+  length_in: 48.0
+  width_in: 24.0
+  hole_diameter_in: 6.0
+  hole_center_from_top_in: 9.0
+
+sim3d:
+  throw:
+    release_x_in: 12.0
+    release_y_in: 300.0
+    release_z_in: 60.0
+    speed_in_s: 300.0
+    elevation_deg: 28.0
+    azimuth_deg: 0.0
+  physics:
+    dt_s: 0.001
+    max_time_s: 5.0
+    g_in_s2: 386.088
+    air_drag_k: 0.0
+    board_z_in: 0.0
+    slide_mu: 0.35
+    stop_speed_in_s: 5.0
+  camera:
+    image_w: 960
+    image_h: 540
+    fov_deg: 60.0
+    cam_pos_in: [12.0, 120.0, 80.0]
+    look_at_in: [12.0, 24.0, 0.0]
+    up_vec: [0.0, 0.0, 1.0]
+  render_fps: 60
+  debug_text: true
